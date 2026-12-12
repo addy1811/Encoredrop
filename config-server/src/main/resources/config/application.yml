@@ -1,0 +1,21 @@
+# Served to EVERY service by the config server.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health          # no env, beans, heapdump, loggers...
+  endpoint:
+    health:
+      show-details: never
+
+server:
+  error:
+    include-message: never       # no exception text, stack traces or binding details in error responses
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+
+logging:
+  level:
+    root: INFO
+    com.encoredrop: INFO         # DEBUG can log request data; never run it in production

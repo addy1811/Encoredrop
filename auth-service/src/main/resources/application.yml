@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/encoredrop_auth
+    username: ${DB_USERNAME:encoredrop}
+    password: ${DB_PASSWORD}          # no default: set DB_PASSWORD (compose sets SPRING_DATASOURCE_PASSWORD)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  config:
+    import: optional:configserver:http://localhost:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+jwt:
+  secret: ${JWT_SECRET}               # no default: a missing secret must stop the service, not fall back to a public one
+  access-token-expiry-ms: 900000      # 15 min
+  refresh-token-expiry-ms: 604800000  # 7 days

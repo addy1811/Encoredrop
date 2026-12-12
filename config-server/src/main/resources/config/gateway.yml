@@ -1,0 +1,4 @@
+# Centralized config for gateway. Shared security defaults live in application.yml next to this file.
+logging:
+  level:
+    com.encoredrop: INFO

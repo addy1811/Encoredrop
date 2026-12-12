@@ -1,0 +1,45 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/encoredrop_order
+    username: ${DB_USERNAME:encoredrop}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: order-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.encoredrop.order.kafka
+        spring.json.type.mapping: "paymentCompleted:com.encoredrop.order.kafka.PaymentCompletedEvent"
+  config:
+    import: optional:configserver:http://localhost:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: encoredrop-auth
+  audience: encoredrop-api
+
+security:
+  internal-api-key: ${INTERNAL_API_KEY}
+  payment-event-secret: ${PAYMENT_EVENT_SECRET}   # verifies PaymentCompleted from payment-service
+  order-event-secret: ${ORDER_EVENT_SECRET}       # signs OrderConfirmed for inventory
+
+order:
+  expiry-seconds: 360   # a bit longer than the 300s seat hold

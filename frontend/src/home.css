@@ -1,0 +1,206 @@
+/* Home page: black background, white text. Everything is scoped under .home so the rest of the app keeps its look. */
+.home {
+  --h-base: #000;
+  --h-text: #fff;
+  --h-muted: #a1a1a1;
+  --h-line: rgba(255, 255, 255, 0.16);
+  --h-surface: #0c0c0c;
+  --h-mint: #35d6a5;
+  --h-amber: #ffbf47;
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  background: var(--h-base);
+  color: var(--h-text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.home-main { padding: 0; }
+
+.home h1, .home h2, .home h3 { font-family: var(--font-sans); margin: 0; font-weight: 600; letter-spacing: -0.035em; }
+.home a:focus-visible, .home button:focus-visible { outline: 3px solid var(--h-amber); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* buttons: a white pill for the main action, an outlined pill for the second */
+.home .btn {
+  background: transparent; color: var(--h-text); border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px; font-family: var(--font-sans); font-weight: 500;
+}
+.home .btn:hover { border-color: #fff; background: rgba(255, 255, 255, 0.1); text-decoration: none; }
+.home .btn.primary { background: #fff; color: #000; border-color: #fff; }
+.home .btn.primary:hover { background: #e6e6e6; }
+.home .btn.big { padding: 0.85rem 1.7rem; font-size: 1.05rem; }
+
+/* ---- hero ---- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - 58px);
+  padding: 3rem clamp(1.25rem, 5vw, 4rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse 45% 35% at 62% 66%, rgba(255, 191, 71, 0.1), transparent 70%), #000;
+}
+.arena { position: absolute; inset: 0; z-index: 0; transform: scale(calc(1 + var(--leave, 0) * 0.2)); }
+.arena-canvas, .arena-fallback { width: 100%; height: 100%; display: block; }
+/* a soft shade behind the words so they stay readable over the seats */
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.85) 32%, transparent 62%);
+}
+/* scrolling away pulls the words and the arena apart, so the hero feels like it has depth */
+.hero-copy {
+  position: relative; z-index: 2; max-width: 36rem;
+  transform: translateY(calc(var(--leave, 0) * -56px));
+  opacity: calc(1 - var(--leave, 0) * 1.1);
+}
+.hero-copy h1 { font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 1.02; letter-spacing: -0.045em; }
+.hero-lede { margin: 1.5rem 0 2rem; max-width: 30rem; font-size: 1.15rem; color: var(--h-muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+.hero-hint {
+  position: absolute; z-index: 2; right: clamp(1.25rem, 5vw, 4rem); bottom: 1.5rem;
+  margin: 0; color: var(--h-muted); font-size: 0.9rem;
+}
+
+/* ---- how a drop works, pinned: the section is tall, the stage stays put and scrolling flies the camera ---- */
+.journey { position: relative; height: 460svh; }
+.journey-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #000; }
+.journey-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.journey-sticky::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 28%, transparent 52%);
+}
+.journey-copy {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(1.25rem, 5vw, 4rem);
+}
+.journey-copy h2 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.1; margin-bottom: 2.25rem; }
+.journey-steps { position: relative; list-style: none; margin: 0; padding: 0; height: 16rem; max-width: 26rem; }
+.journey-steps li {
+  position: absolute; top: 0; left: 0;
+  opacity: var(--on, 0);
+  transform: translateY(calc((1 - var(--on, 0)) * 28px));
+}
+.journey-steps li:first-child { --on: 1; } /* visible before the scroll script runs */
+.journey-num { display: block; font-family: var(--font-mono); font-size: 0.95rem; color: var(--h-muted); margin-bottom: 0.75rem; }
+.journey-steps h3 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.1; margin-bottom: 0.9rem; }
+.journey-steps p { margin: 0 0 1.25rem; color: var(--h-muted); font-size: 1.1rem; max-width: 24rem; }
+.journey-rail {
+  position: absolute; z-index: 2; right: clamp(1rem, 3vw, 2.5rem); top: 50%;
+  width: 2px; height: 30svh; transform: translateY(-50%); background: rgba(255, 255, 255, 0.18);
+}
+.journey-rail span { display: block; width: 100%; height: 100%; background: #fff; transform-origin: top; transform: scaleY(var(--p, 0)); }
+
+/* ---- sections ---- */
+.home-section { max-width: 1180px; margin: 0 auto; padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem); }
+.home-section h2 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.1; margin-bottom: 2rem; }
+.home-muted { color: var(--h-muted); max-width: 36rem; }
+
+/* ---- scroll-driven depth: blocks tilt and slide in from behind as they rise into view (see useViewProgress) ---- */
+.reveal { --p: 1; opacity: calc(0.06 + var(--p) * 0.94); will-change: transform, opacity; }
+.reveal-up {
+  transform-origin: 50% 100%;
+  transform: perspective(1400px) translate3d(0, calc((1 - var(--p)) * 70px), calc((1 - var(--p)) * -140px)) rotateX(calc((1 - var(--p)) * 32deg));
+}
+.reveal-left {
+  transform-origin: 0 50%;
+  transform: perspective(1400px) translate3d(calc((1 - var(--p)) * -70px), 0, calc((1 - var(--p)) * -90px)) rotateY(calc((1 - var(--p)) * 24deg));
+}
+.reveal-right {
+  transform-origin: 100% 50%;
+  transform: perspective(1400px) translate3d(calc((1 - var(--p)) * 70px), 0, calc((1 - var(--p)) * -90px)) rotateY(calc((1 - var(--p)) * -24deg));
+}
+.reveal-zoom {
+  transform-origin: 50% 100%;
+  transform: perspective(1400px) translate3d(0, calc((1 - var(--p)) * 60px), calc((1 - var(--p)) * -220px)) rotateX(calc((1 - var(--p)) * 14deg)) scale(calc(0.92 + var(--p) * 0.08));
+}
+
+/* ---- event tickets: a stub on the right, with a notch at the tear line ---- */
+.tickets { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.ticket {
+  --stub: 8.5rem;
+  --notch: 11px;
+  display: grid;
+  grid-template-columns: 1fr var(--stub);
+  height: 100%;
+  background: #fff;
+  color: #000;
+  text-decoration: none;
+  border-radius: 14px;
+  transition: transform 0.18s ease;
+  -webkit-mask:
+    radial-gradient(var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket:hover { transform: translateY(-4px); text-decoration: none; }
+.ticket-main { padding: 1.25rem 1.25rem 1.25rem 1.5rem; }
+.ticket-main h3 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+.ticket-main p { margin: 0.15rem 0; color: #555; }
+.ticket-main .ticket-date { font-family: var(--font-mono); font-size: 0.85rem; }
+.ticket-stub {
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem;
+  border-left: 2px dashed rgba(0, 0, 0, 0.3);
+  background: #000; color: #fff; font-family: var(--font-mono); font-size: 0.85rem;
+}
+.ticket-stub.live { color: var(--h-mint); }
+
+/* ---- the four steps as a plain grid (reduced motion, or no WebGL) ---- */
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.steps li { counter-increment: step; position: relative; padding-top: 4.5rem; }
+.steps li::before {
+  content: counter(step); position: absolute; top: 0; left: 0;
+  font-family: var(--font-mono); font-size: 3.4rem; font-weight: 500; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px #fff;
+}
+.steps h3 { font-size: 1.15rem; margin-bottom: 0.6rem; }
+.steps p { margin: 0 0 1rem; color: var(--h-muted); max-width: 17rem; }
+
+/* chips echo the real interface: neutral, held (amber), done (mint) */
+.chip {
+  display: inline-block; padding: 0.3rem 0.85rem; border-radius: 999px; font-family: var(--font-mono); font-size: 0.85rem;
+  font-variant-numeric: tabular-nums; border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.chip-held { border-color: rgba(255, 191, 71, 0.7); color: var(--h-amber); }
+.chip-done { border-color: rgba(53, 214, 165, 0.7); color: var(--h-mint); }
+
+/* ---- organizers ---- */
+.organizer { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: center; }
+.organizer p { color: var(--h-muted); max-width: 30rem; margin: 0 0 1.75rem; font-size: 1.1rem; }
+.sample-log { margin: 0; background: var(--h-surface); border: 1px solid var(--h-line); border-radius: 18px; padding: 1.25rem 1.5rem; }
+.sample-log table { width: 100%; border-collapse: collapse; }
+.sample-log th { text-align: left; color: var(--h-muted); font-weight: 500; font-size: 0.9rem; padding: 0 0 0.6rem; }
+.sample-log td { padding: 0.7rem 0; border-top: 1px solid var(--h-line); }
+.sample-log td:last-child { font-family: var(--font-mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.sample-log figcaption { margin-top: 0.9rem; color: var(--h-muted); font-size: 0.85rem; }
+
+/* ---- closing ---- */
+.closing {
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid var(--h-line); border-radius: 28px;
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(255, 255, 255, 0.12), transparent 70%), var(--h-surface);
+}
+.closing h2 { max-width: 20ch; margin-bottom: 2rem; }
+
+@media (max-width: 760px) {
+  .hero { align-items: flex-start; min-height: 88svh; padding-top: 2.5rem; }
+  .hero::after { background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.82) 45%, transparent 85%); }
+  .arena { top: 38%; }
+  .hero-hint { left: 1.25rem; right: auto; }
+  .ticket { --stub: 6.5rem; }
+  .journey-sticky::after { background: linear-gradient(0deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.7) 38%, transparent 62%); }
+  .journey-copy { justify-content: flex-end; padding-bottom: 3rem; }
+  .journey-copy h2 { margin-bottom: 1.25rem; }
+  .journey-steps { height: 14rem; }
+  .journey-rail { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket { transition: none; }
+  .ticket:hover { transform: none; }
+  .reveal, .hero-copy, .arena { transform: none; opacity: 1; }
+}
