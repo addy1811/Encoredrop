@@ -32,10 +32,26 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+      - name: Use Maven Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-central</id>
+                <mirrorOf>central</mirrorOf>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
 
       # Testcontainers needs Docker, which GitHub-hosted runners provide natively
       - name: Build and test ${{ matrix.module }}
-        run: mvn -B -pl ${{ matrix.module }} -am clean verify
+        run: |
+          mvn -B -pl ${{ matrix.module }} -am clean verify || \
+          (sleep 60 && mvn -B -pl ${{ matrix.module }} -am verify)
 
       - name: Upload test reports
         if: always()
