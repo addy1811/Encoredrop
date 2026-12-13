@@ -88,5 +88,8 @@ jobs:
           INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           KAFKA_UI_PASSWORD: ${{ secrets.KAFKA_UI_PASSWORD }}
+          PAYMENT_EVENT_SECRET: ${{ secrets.PAYMENT_EVENT_SECRET }}
+          ORDER_EVENT_SECRET: ${{ secrets.ORDER_EVENT_SECRET }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
         run: docker compose build
         
