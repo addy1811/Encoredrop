@@ -64,4 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build all images via Compose
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: docker compose build
+        
